@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "TT Hazelnuts";
+  src: url("/fonts/TT-Hazelnuts-Regular.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-hazelnuts {
+  font-family: "TT Hazelnuts", sans-serif;
+  font-weight: 900;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+
+:root {
+  --blue: #4353ff;
+  --orange: #ff6a2b;
+  --dark: #1a1a2e;
+  --darker: #0d0d1a;
+}
+
+@theme inline {
+  --color-rubl-blue: var(--blue);
+  --color-rubl-orange: var(--orange);
+  --color-rubl-dark: var(--dark);
+  --color-rubl-darker: var(--darker);
+  --font-sans: var(--font-inter);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  background: #ffffff;
+  color: #171717;
+  overflow-x: hidden;
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-left {
+  animation: scroll-left 30s linear infinite;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(255, 106, 43, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(255, 106, 43, 0.6);
+  }
+}
+
+@keyframes progress-bar {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 78%;
+  }
+}
+
+.animate-progress {
+  animation: progress-bar 2s ease-out forwards;
+}

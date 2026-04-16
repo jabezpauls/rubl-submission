@@ -1,0 +1,50 @@
+{
+  "id": "freestyle-linkedin-post-v1",
+  "version": 1,
+  "name": "LinkedIn Post (Freestyle)",
+  "description": "Freestyle creation for LinkedIn post images",
+  "category": "freestyle",
+  "canvas": { "width": 1200, "height": 1200 },
+  "thumbnail": "/templates/freestyle-linkedin-post.png",
+  "slots": [],
+  "promptRules": {
+    "skeleton": "{{freestyle_prompt}}",
+    "compositionHints": [],
+    "stylePrefix": "",
+    "styleSuffix": "",
+    "qualityBoost": "high resolution, sharp details, professional quality, LinkedIn-ready"
+  },
+  "stylePresets": [
+    {
+      "id": "photorealistic",
+      "name": "Photorealistic",
+      "description": "Realistic photography look",
+      "promptModifier": "photorealistic, professional photography, natural lighting, DSLR quality"
+    },
+    {
+      "id": "illustration",
+      "name": "Illustration",
+      "description": "Digital illustration style",
+      "promptModifier": "digital illustration, clean vector art, modern graphic design"
+    },
+    {
+      "id": "minimalist",
+      "name": "Minimalist",
+      "description": "Clean and minimal design",
+      "promptModifier": "minimalist design, clean lines, ample whitespace, modern aesthetic"
+    },
+    {
+      "id": "3d-render",
+      "name": "3D Render",
+      "description": "3D rendered product visualization",
+      "promptModifier": "3D render, studio lighting, product visualization, glossy materials"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "description": "Magazine-quality editorial look",
+      "promptModifier": "editorial photography, soft lighting, muted tones, elegant composition"
+    }
+  ],
+  "tags": ["freestyle", "linkedin", "social-media", "professional"]
+}

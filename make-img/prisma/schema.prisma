@@ -1,0 +1,578 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-new"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User — ID accepts UUID strings from CRM JWT (auto-provisioned on first visit)
+
+model User {
+  id        String   @id
+  name      String?
+  email     String   @unique
+  image     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  projects           Project[]
+  uploads            Upload[]
+  generations        Generation[]
+  brandKits          BrandKit[]
+  campaigns          Campaign[]
+  batchJobs          BatchJob[]
+  subscription       Subscription?
+  usageRecords       UsageRecord[]
+  socialAccounts     SocialAccount[]
+  teamMembers        TeamMember[]
+  agentConversations AgentConversation[]
+
+  @@map("users")
+}
+
+// Application Models
+
+model Template {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  description String?
+  category    String
+  version     Int     @default(1)
+  isSystem    Boolean @default(false) @map("is_system")
+  creatorId   String? @map("creator_id")
+  thumbnail   String?
+
+  canvasWidth  Int @map("canvas_width")
+  canvasHeight Int @map("canvas_height")
+
+  definition Json
+
+  tags        String[]
+  isActive    Boolean  @default(true) @map("is_active")
+  isPublished Boolean  @default(false) @map("is_published")
+  usageCount  Int      @default(0) @map("usage_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  projects    Project[]
+  generations Generation[]
+
+  @@index([category])
+  @@index([isSystem, isActive])
+  @@map("templates")
+}
+
+model Project {
+  id         String  @id @default(cuid())
+  name       String
+  userId     String  @map("user_id")
+  templateId String  @map("template_id")
+  campaignId String? @map("campaign_id")
+
+  editorState Json?  @map("editor_state")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template    Template          @relation(fields: [templateId], references: [id])
+  campaign    Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  uploads     Upload[]
+  generations Generation[]
+  versions    ProjectVersion[]
+
+  @@index([userId])
+  @@index([campaignId])
+  @@map("projects")
+}
+
+model Upload {
+  id        String  @id @default(cuid())
+  userId    String  @map("user_id")
+  projectId String? @map("project_id")
+  filename  String
+  mimeType  String  @map("mime_type")
+  fileSize  Int     @map("file_size")
+  s3Key     String  @map("s3_key")
+  s3Url     String  @map("s3_url")
+
+  width  Int?
+  height Int?
+
+  slotId String? @map("slot_id")
+  role   String?
+
+  regions Json?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([projectId])
+  @@map("uploads")
+}
+
+model Generation {
+  id         String  @id @default(cuid())
+  userId     String  @map("user_id")
+  projectId  String? @map("project_id")
+  templateId String  @map("template_id")
+
+  prompt      String  @db.Text
+  promptDebug Json?   @map("prompt_debug")
+
+  model       String @default("gemini-3-pro-image")
+  stylePreset String? @map("style_preset")
+
+  status       String @default("pending")
+  errorMessage String? @map("error_message")
+
+  variationCount Int @default(1) @map("variation_count")
+  completedCount Int @default(0) @map("completed_count")
+
+  parentGenerationId String? @map("parent_generation_id")
+  resizeBatchId      String? @map("resize_batch_id")
+  batchJobId         String? @map("batch_job_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project  Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  template Template          @relation(fields: [templateId], references: [id])
+  batchJob BatchJob?         @relation(fields: [batchJobId], references: [id], onDelete: SetNull)
+  images   GenerationImage[]
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([status])
+  @@index([resizeBatchId])
+  @@index([batchJobId])
+  @@map("generations")
+}
+
+model BrandKit {
+  id        String  @id @default(cuid())
+  userId    String  @map("user_id")
+  name      String
+  isDefault Boolean @default(false) @map("is_default")
+
+  logoUrl    String? @map("logo_url")
+  logoS3Key  String? @map("logo_s3_key")
+
+  primaryColor   String? @map("primary_color")
+  secondaryColor String? @map("secondary_color")
+  accentColor    String? @map("accent_color")
+  colorPalette   String[] @map("color_palette")
+
+  primaryFont   String? @map("primary_font")
+  secondaryFont String? @map("secondary_font")
+
+  voiceTone     String? @map("voice_tone")
+  brandKeywords String[] @map("brand_keywords")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("brand_kits")
+}
+
+model GenerationImage {
+  id           String @id @default(cuid())
+  generationId String @map("generation_id")
+  variationIdx Int    @map("variation_idx")
+
+  s3Key  String @map("s3_key")
+  s3Url  String @map("s3_url")
+  width  Int?
+  height Int?
+
+  isSelected Boolean @default(false) @map("is_selected")
+  isFavorite Boolean @default(false) @map("is_favorite")
+  rating     Int?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  generation Generation @relation(fields: [generationId], references: [id], onDelete: Cascade)
+
+  @@index([generationId])
+  @@map("generation_images")
+}
+
+model Campaign {
+  id          String  @id @default(cuid())
+  userId      String  @map("user_id")
+  name        String
+  description String?
+  status      String  @default("active") // active, completed, archived
+  brandKitId  String? @map("brand_kit_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects Project[]
+  plans    CampaignPlan[]
+
+  @@index([userId])
+  @@map("campaigns")
+}
+
+model ProjectVersion {
+  id           String  @id @default(cuid())
+  projectId    String  @map("project_id")
+  version      Int
+  label        String?
+  editorState  Json    @map("editor_state")
+  thumbnailUrl String? @map("thumbnail_url")
+  generationId String? @map("generation_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("project_versions")
+}
+
+model BatchJob {
+  id              String  @id @default(cuid())
+  userId          String  @map("user_id")
+  name            String
+  status          String  @default("pending") // pending, running, completed, error
+  basePrompt      String  @db.Text @map("base_prompt")
+  parameters      Json    // { headlines: [...], colors: [...], formats: [...] }
+  totalVariations Int     @map("total_variations")
+  completedCount  Int     @default(0) @map("completed_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generations Generation[]
+
+  @@index([userId])
+  @@map("batch_jobs")
+}
+
+model Subscription {
+  id        String @id @default(cuid())
+  userId    String @unique @map("user_id")
+  plan      String @default("free") // free, pro, enterprise
+  status    String @default("active") // active, canceled, past_due
+
+  monthlyCredits Int @default(20) @map("monthly_credits")
+
+  stripeCustomerId     String? @map("stripe_customer_id")
+  stripeSubscriptionId String? @map("stripe_subscription_id")
+
+  currentPeriodStart DateTime @default(now()) @map("current_period_start")
+  currentPeriodEnd   DateTime @default(dbgenerated("NOW() + INTERVAL '30 days'")) @map("current_period_end")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model UsageRecord {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  action    String   // generation, resize, batch_item, background_edit
+  credits   Int      @default(1)
+  metadata  Json?
+
+  generationId String? @map("generation_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@map("usage_records")
+}
+
+model SocialAccount {
+  id          String  @id @default(cuid())
+  userId      String  @map("user_id")
+  platform    String  // meta, linkedin, x
+  platformId  String  @map("platform_id")
+  name        String
+  accessToken String  @map("access_token") @db.Text
+  refreshToken String? @map("refresh_token") @db.Text
+  tokenExpiry DateTime? @map("token_expiry")
+  scopes      String[]
+  avatarUrl   String? @map("avatar_url")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform, platformId])
+  @@index([userId])
+  @@map("social_accounts")
+}
+
+model Team {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  avatarUrl   String? @map("avatar_url")
+  brandKitId  String? @map("brand_kit_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  members TeamMember[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id     String @id @default(cuid())
+  teamId String @map("team_id")
+  userId String @map("user_id")
+  role   String @default("member") // owner, admin, member
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@map("team_members")
+}
+
+// ===== Agent System =====
+
+model AgentConversation {
+  id         String  @id @default(cuid())
+  userId     String  @map("user_id")
+  campaignId String? @map("campaign_id")
+  title      String?
+  summary    String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AgentMessage[]
+  actions  AgentAction[]
+
+  @@index([userId])
+  @@map("agent_conversations")
+}
+
+model AgentMessage {
+  id             String @id @default(cuid())
+  conversationId String @map("conversation_id")
+  role           String // user, agent, system, tool_result
+  content        String @db.Text
+
+  toolCalls   Json? @map("tool_calls")   // [{ id, name, parameters }]
+  toolResults Json? @map("tool_results") // [{ toolCallId, result }]
+  metadata    Json?                       // { model, tokens, latency }
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  conversation AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("agent_messages")
+}
+
+model AgentAction {
+  id             String @id @default(cuid())
+  conversationId String @map("conversation_id")
+  userId         String @map("user_id")
+
+  toolName   String @map("tool_name")
+  parameters Json
+  status     String @default("proposed") // proposed, approved, rejected, executing, completed, failed
+  result     Json?
+
+  requiresApproval  Boolean @default(true) @map("requires_approval")
+  estimatedCredits  Int     @default(0) @map("estimated_credits")
+
+  createdAt  DateTime  @default(now()) @map("created_at")
+  executedAt DateTime? @map("executed_at")
+
+  conversation AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([userId, status])
+  @@map("agent_actions")
+}
+
+// ===== Campaign Intelligence (Phase 2) =====
+
+model CampaignPlan {
+  id           String @id @default(cuid())
+  campaignId   String @map("campaign_id")
+  status       String @default("draft") // draft, approved, active, completed
+  rationale    String? @db.Text
+
+  contentCalendar Json @map("content_calendar") // array of planned content slots
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  campaign     Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contentSlots ContentSlot[]
+
+  @@index([campaignId])
+  @@map("campaign_plans")
+}
+
+model ContentSlot {
+  id             String    @id @default(cuid())
+  campaignPlanId String    @map("campaign_plan_id")
+  campaignId     String    @map("campaign_id")
+
+  scheduledDate  DateTime? @map("scheduled_date")
+  platform       String    // instagram, linkedin, x, facebook, youtube, pinterest
+  contentType    String    @default("post") @map("content_type") // post, story, carousel, reel
+  theme          String?   // content theme/topic
+  status         String    @default("planned") // planned, generating, review, approved, scheduled, published
+
+  projectId      String? @map("project_id")
+  generationId   String? @map("generation_id")
+
+  caption        String? @db.Text
+  hashtags       String[]
+  agentNotes     String? @db.Text @map("agent_notes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  campaignPlan CampaignPlan @relation(fields: [campaignPlanId], references: [id], onDelete: Cascade)
+
+  @@index([campaignPlanId])
+  @@index([campaignId])
+  @@index([status])
+  @@index([scheduledDate])
+  @@map("content_slots")
+}
+
+// ===== Brand Memory (Phase 2) =====
+
+model BrandMemory {
+  id         String @id @default(cuid())
+  brandKitId String @map("brand_kit_id")
+  userId     String @map("user_id")
+
+  category   String // audience, competitor, positioning, tone_examples, visual_patterns, performance_insights
+  key        String? // unique key within category for upserts
+  content    Json
+  source     String @default("user_input") // user_input, agent_inferred, performance_data
+  confidence Float  @default(1.0)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([brandKitId, category, key], name: "brandKitId_category_key")
+  @@index([brandKitId])
+  @@index([userId, category])
+  @@map("brand_memories")
+}
+
+// ===== Workflow Engine (Phase 3) =====
+
+model Workflow {
+  id             String  @id @default(cuid())
+  userId         String  @map("user_id")
+  conversationId String? @map("conversation_id")
+  campaignId     String? @map("campaign_id")
+
+  name              String
+  steps             Json     // array of WorkflowStep
+  status            String   @default("draft") // draft, running, paused, completed, failed
+  currentStepIndex  Int      @default(0) @map("current_step_index")
+  totalCredits      Int      @default(0) @map("total_credits")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([status])
+  @@map("workflows")
+}
+
+// ===== Performance Tracking (Phase 4) =====
+
+model PublishedContent {
+  id               String  @id @default(cuid())
+  userId           String  @map("user_id")
+  projectId        String? @map("project_id")
+  generationImageId String? @map("generation_image_id")
+  contentSlotId    String? @map("content_slot_id")
+
+  platform       String  // meta, linkedin, x
+  platformPostId String? @map("platform_post_id")
+  imageUrl       String  @map("image_url")
+  caption        String? @db.Text
+  hashtags       String[]
+
+  publishedAt DateTime @default(now()) @map("published_at")
+
+  snapshots PerformanceSnapshot[]
+
+  @@index([userId])
+  @@index([platform])
+  @@map("published_content")
+}
+
+model PerformanceSnapshot {
+  id                 String @id @default(cuid())
+  publishedContentId String @map("published_content_id")
+
+  impressions    Int @default(0)
+  reach          Int @default(0)
+  engagement     Int @default(0)
+  clicks         Int @default(0)
+  saves          Int @default(0)
+  shares         Int @default(0)
+  comments       Int @default(0)
+  engagementRate Float @default(0) @map("engagement_rate")
+
+  snapshotAt DateTime @default(now()) @map("snapshot_at")
+
+  publishedContent PublishedContent @relation(fields: [publishedContentId], references: [id], onDelete: Cascade)
+
+  @@index([publishedContentId])
+  @@map("performance_snapshots")
+}
+
+// ===== Platform Intelligence (Phase 4) =====
+
+model PlatformProfile {
+  id       String @id @default(cuid())
+  userId   String @map("user_id")
+  platform String // instagram, linkedin, x, facebook, youtube, pinterest
+
+  bestPostingTimes   Json?  @map("best_posting_times")   // { monday: ["10:00", "14:00"], ... }
+  optimalCaptionLength Int?  @map("optimal_caption_length")
+  hashtagStrategy    String? @map("hashtag_strategy")
+  contentPreferences Json?  @map("content_preferences")  // { preferredTypes: [...], avoidTypes: [...] }
+  audienceNotes      String? @db.Text @map("audience_notes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, platform])
+  @@map("platform_profiles")
+}

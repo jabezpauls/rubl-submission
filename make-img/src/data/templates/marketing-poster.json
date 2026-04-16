@@ -1,0 +1,132 @@
+{
+  "id": "marketing-poster-v1",
+  "version": 1,
+  "name": "Marketing Poster",
+  "description": "Professional marketing poster with headline, hero image, and call-to-action",
+  "category": "marketing",
+  "canvas": { "width": 1200, "height": 1600 },
+  "thumbnail": "/templates/marketing-poster.png",
+  "slots": [
+    {
+      "id": "hero_image",
+      "name": "Hero Image",
+      "type": "image",
+      "role": "hero",
+      "required": true,
+      "position": { "x": 10, "y": 20, "width": 80, "height": 40 },
+      "placeholder": "Upload the main hero image"
+    },
+    {
+      "id": "headline",
+      "name": "Headline",
+      "type": "text",
+      "role": "title",
+      "required": true,
+      "position": { "x": 10, "y": 5, "width": 80, "height": 12 },
+      "textDefaults": {
+        "fontSize": 64,
+        "fontFamily": "Montserrat",
+        "color": "#1A1A2E",
+        "maxLength": 40,
+        "placeholder": "YOUR HEADLINE"
+      }
+    },
+    {
+      "id": "body_text",
+      "name": "Body Text",
+      "type": "text",
+      "role": "description",
+      "required": false,
+      "position": { "x": 10, "y": 63, "width": 80, "height": 15 },
+      "textDefaults": {
+        "fontSize": 24,
+        "fontFamily": "Open Sans",
+        "color": "#333333",
+        "maxLength": 150,
+        "placeholder": "Add supporting description text"
+      }
+    },
+    {
+      "id": "cta_text",
+      "name": "Call to Action",
+      "type": "text",
+      "role": "cta",
+      "required": true,
+      "position": { "x": 25, "y": 82, "width": 50, "height": 8 },
+      "textDefaults": {
+        "fontSize": 32,
+        "fontFamily": "Montserrat",
+        "color": "#FFFFFF",
+        "maxLength": 25,
+        "placeholder": "LEARN MORE"
+      }
+    },
+    {
+      "id": "brand_logo",
+      "name": "Brand Logo",
+      "type": "image",
+      "role": "logo",
+      "required": false,
+      "position": { "x": 75, "y": 90, "width": 15, "height": 6 },
+      "placeholder": "Upload your brand logo"
+    },
+    {
+      "id": "background",
+      "name": "Background",
+      "type": "image",
+      "role": "background",
+      "required": false,
+      "position": { "x": 0, "y": 0, "width": 100, "height": 100 },
+      "placeholder": "Optional background"
+    },
+    {
+      "id": "style_ref",
+      "name": "Style Reference",
+      "type": "style_ref",
+      "role": "style",
+      "required": false,
+      "position": { "x": 0, "y": 0, "width": 0, "height": 0 },
+      "placeholder": "Upload a style reference"
+    }
+  ],
+  "promptRules": {
+    "skeleton": "Generate a professional marketing poster at 1200x1600 pixels. {{subject_description}} {{background_description}} {{text_overlay}} {{style_modifier}} {{composition}}",
+    "compositionHints": [
+      "Clear visual hierarchy: headline at top, hero image in middle, CTA at bottom",
+      "Professional, corporate-quality design",
+      "Adequate whitespace between sections",
+      "CTA button should stand out with contrasting color"
+    ],
+    "negativePrompt": "blurry, low quality, watermark, amateur, cluttered",
+    "stylePrefix": "Professional marketing poster, ",
+    "styleSuffix": ", corporate quality, polished design, print-ready",
+    "qualityBoost": "high resolution, sharp details, professional graphic design"
+  },
+  "stylePresets": [
+    {
+      "id": "corporate",
+      "name": "Corporate",
+      "description": "Clean, professional corporate look",
+      "promptModifier": "corporate design, blue tones, clean lines, professional, trustworthy"
+    },
+    {
+      "id": "bold",
+      "name": "Bold & Dynamic",
+      "description": "Eye-catching with strong visuals",
+      "promptModifier": "bold design, strong contrast, dynamic layout, impactful, energetic"
+    },
+    {
+      "id": "elegant",
+      "name": "Elegant",
+      "description": "Sophisticated and refined",
+      "promptModifier": "elegant design, serif typography, gold accents, luxury, refined"
+    },
+    {
+      "id": "tech",
+      "name": "Tech / Modern",
+      "description": "Futuristic tech aesthetic",
+      "promptModifier": "tech design, dark background, neon accents, futuristic, geometric"
+    }
+  ],
+  "tags": ["marketing", "poster", "print", "advertising"]
+}

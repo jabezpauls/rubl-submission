@@ -1,0 +1,102 @@
+{
+  "id": "instagram-post-v1",
+  "version": 1,
+  "name": "Instagram Post",
+  "description": "Square format post with product/subject focus and caption overlay",
+  "category": "social-media",
+  "canvas": { "width": 1080, "height": 1080 },
+  "thumbnail": "/templates/instagram-post.png",
+  "slots": [
+    {
+      "id": "product",
+      "name": "Product / Subject",
+      "type": "image",
+      "role": "product",
+      "required": true,
+      "position": { "x": 15, "y": 10, "width": 70, "height": 60 },
+      "placeholder": "Upload your product or main subject"
+    },
+    {
+      "id": "background",
+      "name": "Background",
+      "type": "image",
+      "role": "background",
+      "required": false,
+      "position": { "x": 0, "y": 0, "width": 100, "height": 100 },
+      "placeholder": "Optional background image"
+    },
+    {
+      "id": "caption_text",
+      "name": "Caption Text",
+      "type": "text",
+      "role": "title",
+      "required": true,
+      "position": { "x": 10, "y": 72, "width": 80, "height": 20 },
+      "textDefaults": {
+        "fontSize": 48,
+        "fontFamily": "Helvetica Neue",
+        "color": "#FFFFFF",
+        "maxLength": 60,
+        "placeholder": "Your caption here"
+      }
+    },
+    {
+      "id": "brand_logo",
+      "name": "Brand Logo",
+      "type": "image",
+      "role": "logo",
+      "required": false,
+      "position": { "x": 80, "y": 3, "width": 15, "height": 10 },
+      "placeholder": "Upload your brand logo"
+    },
+    {
+      "id": "style_ref",
+      "name": "Style Reference",
+      "type": "style_ref",
+      "role": "style",
+      "required": false,
+      "position": { "x": 0, "y": 0, "width": 0, "height": 0 },
+      "placeholder": "Upload a style reference image"
+    }
+  ],
+  "promptRules": {
+    "skeleton": "Generate an Instagram post image at 1080x1080 pixels. {{subject_description}} {{background_description}} {{text_overlay}} {{style_modifier}} {{composition}}",
+    "compositionHints": [
+      "Product/subject should be centered and prominent",
+      "Use clean whitespace for breathing room",
+      "Caption area at the bottom with readable text",
+      "Instagram-aesthetic appeal with balanced composition"
+    ],
+    "negativePrompt": "blurry, low quality, watermark, cluttered",
+    "stylePrefix": "Professional Instagram post, ",
+    "styleSuffix": ", Instagram aesthetic, visually appealing, scroll-stopping",
+    "qualityBoost": "high resolution, sharp details, professional photography"
+  },
+  "stylePresets": [
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "description": "Magazine-quality editorial look",
+      "promptModifier": "editorial photography, soft lighting, muted tones, elegant"
+    },
+    {
+      "id": "lifestyle",
+      "name": "Lifestyle",
+      "description": "Warm, authentic lifestyle aesthetic",
+      "promptModifier": "lifestyle photography, natural lighting, warm tones, cozy"
+    },
+    {
+      "id": "flat-lay",
+      "name": "Flat Lay",
+      "description": "Top-down product arrangement",
+      "promptModifier": "flat lay composition, top-down view, organized arrangement, clean"
+    },
+    {
+      "id": "gradient",
+      "name": "Gradient",
+      "description": "Modern gradient background",
+      "promptModifier": "smooth gradient background, modern, colorful gradient, floating product"
+    }
+  ],
+  "tags": ["instagram", "post", "social-media", "square"]
+}

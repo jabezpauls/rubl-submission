@@ -1,0 +1,108 @@
+{
+  "id": "yt-thumbnail-v1",
+  "version": 1,
+  "name": "YouTube Thumbnail",
+  "description": "Bold, high-contrast thumbnail with subject, background, and title text",
+  "category": "social-media",
+  "canvas": { "width": 1280, "height": 720 },
+  "thumbnail": "/templates/yt-thumbnail.png",
+  "slots": [
+    {
+      "id": "subject",
+      "name": "Main Subject",
+      "type": "image",
+      "role": "subject",
+      "required": true,
+      "position": { "x": 5, "y": 5, "width": 45, "height": 90 },
+      "placeholder": "Upload the main person or object"
+    },
+    {
+      "id": "background",
+      "name": "Background",
+      "type": "image",
+      "role": "background",
+      "required": false,
+      "position": { "x": 0, "y": 0, "width": 100, "height": 100 },
+      "placeholder": "Optional background image"
+    },
+    {
+      "id": "title_text",
+      "name": "Title Text",
+      "type": "text",
+      "role": "title",
+      "required": true,
+      "position": { "x": 52, "y": 10, "width": 44, "height": 40 },
+      "textDefaults": {
+        "fontSize": 72,
+        "fontFamily": "Impact",
+        "color": "#FFFFFF",
+        "maxLength": 50,
+        "placeholder": "YOUR TITLE HERE"
+      }
+    },
+    {
+      "id": "subtitle_text",
+      "name": "Subtitle",
+      "type": "text",
+      "role": "subtitle",
+      "required": false,
+      "position": { "x": 52, "y": 55, "width": 44, "height": 20 },
+      "textDefaults": {
+        "fontSize": 36,
+        "fontFamily": "Arial Black",
+        "color": "#FFD700",
+        "maxLength": 30,
+        "placeholder": "catchy subtitle"
+      }
+    },
+    {
+      "id": "style_ref",
+      "name": "Style Reference",
+      "type": "style_ref",
+      "role": "style",
+      "required": false,
+      "position": { "x": 0, "y": 0, "width": 0, "height": 0 },
+      "placeholder": "Upload an image whose style you want"
+    }
+  ],
+  "promptRules": {
+    "skeleton": "Generate a YouTube thumbnail image at 1280x720 pixels. {{subject_description}} {{background_description}} {{text_overlay}} {{style_modifier}} {{composition}}",
+    "compositionHints": [
+      "The subject should be prominently placed on the left side",
+      "Use dramatic cinematic lighting with high contrast",
+      "Background should complement but not distract from the subject",
+      "Text should be bold, large, and readable at small sizes"
+    ],
+    "negativePrompt": "blurry, low quality, watermark, distorted face",
+    "stylePrefix": "Professional YouTube thumbnail, ",
+    "styleSuffix": ", trending on YouTube, eye-catching, click-worthy",
+    "qualityBoost": "high resolution, sharp details, professional quality"
+  },
+  "stylePresets": [
+    {
+      "id": "cinematic",
+      "name": "Cinematic",
+      "description": "Movie-poster feel with dramatic lighting",
+      "promptModifier": "cinematic lighting, teal and orange color grading, dramatic shadows"
+    },
+    {
+      "id": "vibrant",
+      "name": "Vibrant & Bold",
+      "description": "Bright, saturated colors that pop",
+      "promptModifier": "highly saturated colors, vibrant, neon accents, bold color palette"
+    },
+    {
+      "id": "minimal",
+      "name": "Clean Minimal",
+      "description": "Simple, clean look",
+      "promptModifier": "clean minimal design, solid color background, modern, sleek"
+    },
+    {
+      "id": "retro",
+      "name": "Retro / Vintage",
+      "description": "Nostalgic throwback aesthetic",
+      "promptModifier": "retro vintage aesthetic, film grain, warm tones, 80s style"
+    }
+  ],
+  "tags": ["youtube", "thumbnail", "social-media", "video"]
+}

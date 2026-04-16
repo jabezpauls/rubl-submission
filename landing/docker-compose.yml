@@ -1,0 +1,43 @@
+services:
+  rubl-landing:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - API_URL=http://rubl-server:3000
+    ports:
+      - "4225:3000"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - API_URL=http://rubl-server:3000
+    depends_on:
+      - rubl-server
+
+  rubl-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "4226:3000"
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      - PORT=3000
+      - CORS_ORIGIN=http://localhost:4225,https://rubl.in,https://www.rubl.in
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - RECIPIENT_EMAILS=${RECIPIENT_EMAILS}
+      - MONGODB_URI=mongodb://mongodb:27017/rubl
+
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
